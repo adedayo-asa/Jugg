@@ -18,6 +18,7 @@ flowchart LR
             Store["Local store<br/>SwiftData · offline-first"]
             HK["HealthKit bridge<br/>P1"]
             Vision["On-device ML<br/>Core ML + Vision<br/>equipment P3 · mood P5"]
+            LA["Live Activity widget extension<br/>ActivityKit + WidgetKit + App Intents<br/>Dynamic Island + Lock Screen · P1"]
         end
         subgraph Watch["Apple Watch · watchOS"]
             WUI["Workout UI + rest timer<br/>P2"]
@@ -53,6 +54,8 @@ flowchart LR
     Knowledge[("Curated science base<br/>versioned JSON, cited")]
 
     UI --- Engine
+    UI -->|"rest end time, set target"| LA
+    LA -->|"+30 s / skip (App Intent)"| UI
     Engine --- Readiness
     Engine --- Store
     Readiness --- HK
@@ -79,6 +82,7 @@ flowchart LR
 - **The plan engine runs on device** as a pure Swift package. It's deterministic, unit-testable, fast, and keeps health data local.
 - **Health data stays local where possible.** Only derived values the user agrees to sync (e.g. readiness score, logged sets) go to the backend. Raw HealthKit data is never uploaded for ads or analytics.
 - **ML is trained offline, inferred on device.** Python/PyTorch for training, Core ML for inference. No camera images leave the phone.
+- **The rest timer is data, not ticks.** The app sends the Live Activity an end time once, and iOS draws the countdown in the Dynamic Island while the app sleeps.
 - **LLM calls go through an Edge Function** so the API key never ships in the app, and prompts can be filtered and rate-limited.
 
 ---
@@ -114,6 +118,7 @@ sequenceDiagram
     participant HK as HealthKit
     participant RE as Readiness scorer
     participant PE as Plan engine
+    participant LA as Live Activity<br/>(Dynamic Island + Lock Screen)
     participant W as Apple Watch
     participant DB as Supabase
 
@@ -138,16 +143,25 @@ sequenceDiagram
     App->>App: If answers keep contradicting the schedule,<br/>suggest updating it
     App->>U: Quote of the day + workout briefing
     App->>W: Start session (WatchConnectivity)
+    App->>LA: Start Live Activity (exercise, set 1 target)
     loop Each set
         W->>W: HKWorkoutSession: live HR
         U->>W: Tap set complete (reps auto-counted from P3)
         W-->>App: Set data
         W->>U: Rest timer + haptic when ready
+        App->>LA: Update: resting, ends at time T, next set target
+        App->>App: Schedule local notification at T
+        LA->>U: Countdown drawn by the system (app can sleep)
+        opt User taps +30 s or Skip
+            U->>LA: App Intent
+            LA->>App: New end time / rest over
+        end
         opt Last set of an exercise done for the first time (max 2 asks per session)
             App->>U: "First time doing this. How did you find it?"<br/>Love it / It's fine / Not for me
             U-->>App: Rating (saved with today's split day)
         end
     end
+    App->>LA: End Live Activity (brief summary, then dismiss)
     W->>HK: Save workout, active calories
     App->>PE: Log results → progression update<br/>+ exercise ratings (favourites weighted ×4 on this split day)
     App->>DB: Background sync
@@ -247,6 +261,7 @@ flowchart LR
 | Auth | Sign in with Apple via Supabase Auth | P1 |
 | Backend | Supabase: Postgres, Storage, Edge Functions (TypeScript/Deno) | P1 |
 | Analytics / crashes | e.g. TelemetryDeck + Sentry/Crashlytics | P1 |
+| Live Activity | ActivityKit, WidgetKit extension, App Intents (iOS 17+), local notifications | P1 |
 | Watch | watchOS, HKWorkoutSession, WatchConnectivity | P2 |
 | Rep counting | CoreMotion + Core ML (trained in PyTorch) | P3 |
 | Gym search | MapKit (or Google Places API) | P3 |

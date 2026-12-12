@@ -62,6 +62,7 @@ Your notes, grouped and tagged by phase and difficulty.
 | | Motivation / philosophy quotes | 1 | Low | Use public-domain sources (Seneca, Marcus Aurelius, Epictetus, Nietzsche translations). |
 | **Health data** | Apple Health sync with "confirm these are right" step | 1 | Low–Med | HealthKit. Show 1 decimal (68.1 kg), kg/lb and cm/ft toggles. |
 | | Calorie estimate per session | 2 | Low | Use Apple's active energy where available; fallback to HR + MET formulas. |
+| **iPhone** | Dynamic Island + Lock Screen Live Activity: rest countdown, current set, +30 s / skip buttons | 1 | Medium | Phone is usually locked in a pocket between sets, so this is how the rest timer works before the Watch app exists (§4). |
 | **Apple Watch** | Track rest periods / rest timer | 2 | Low | Set-complete tap on watch starts timer; HR recovery as a signal. |
 | | Rep counting | 2–3 | **High** | No Apple API for this. Needs CoreMotion data + your own model (see §4). |
 | **Gym & equipment** | Pick your gym; know its equipment | 3 | Medium | Public data on gym equipment is thin; crowdsource + scanning instead (see §4). |
@@ -102,6 +103,7 @@ One plan engine, three sets of defaults chosen at onboarding (and re-checked on 
 - **Adjustment reasons:** every change the engine makes to a session shows a one-line reason on the workout briefing and on the affected exercise ("Lighter legs today: you played football this morning"). Required for v1: it's what makes the app visibly adaptive (§1a). Templates live in the rules file.
 - Plan generator v1: **rules-based**, driven by goal, tier, confirmed sport today, likely sport in the next days, readiness and available equipment. Rules come from the curated science base: [content/rules](content/rules/README.md) (sets/reps/rest per tier and goal, progression, readiness, sport, return-after-break and deload rules). Unit-tested.
 - Workout player: exercise cards with how-to guidance, set logging, rest timer, progression (add weight/reps when targets are hit), and a one-tap rating the first time you do an exercise. Favourites are more likely to come back on the same split day.
+- **Live Activity:** the workout appears in the Dynamic Island and on the Lock Screen. While resting it shows a countdown and the next set; while lifting it shows the current set target. Buttons for +30 s and skip rest.
 - Progress screen: volume, strength trends, body-metric history.
 - Inactivity re-check flow. Quote of the day.
 - Account, sync and data export/delete.
@@ -179,6 +181,29 @@ How the schedule is still used:
 - **The schedule learns from answers.** If you keep saying "no football" on Tuesdays, Jugg suggests updating your schedule instead of silently assuming. The schedule is always editable in settings.
 - **Sport on non-scheduled days counts too.** The question is asked on every workout day, not only the days in your schedule.
 
+### Dynamic Island rest timer (Live Activity)
+**How it works under the hood:**
+- Dynamic Island and Lock Screen content is a **Live Activity** (ActivityKit). Its UI lives in a separate **widget extension** (WidgetKit + SwiftUI). It isn't your app running in the background.
+- iOS shows a snapshot of that SwiftUI view. Once the phone locks, your app is suspended and **can't tick a timer every second**.
+- So the app sends the rest *end time* once, and the countdown is drawn with SwiftUI's timer text. The system animates it without waking your app. This is the key idea: send data, not ticks.
+- Buttons (+30 s, skip rest) are **App Intents** (iOS 17+). Tapping one runs a small piece of your code, which updates the activity.
+- When rest ends, a **local notification** scheduled for that time gives the sound/haptic, because the app may be asleep.
+
+**What it shows:**
+
+| Presentation | During rest | During a set |
+|---|---|---|
+| Compact (pill) | Set 3/4 · countdown | Exercise icon · target "60 kg × 8" |
+| Minimal (shared with another app) | Countdown ring | Set number |
+| Expanded (long-press) | Next set + reason line + countdown + **+30 s** / **Skip** | Exercise, target, workout time |
+| Lock Screen | Same as expanded, HUD style | Same as expanded |
+
+**Limits to design around:**
+- Dynamic Island needs iPhone 14 Pro or later (all iPhone 15 models onward). Older iPhones still get the Lock Screen version.
+- A Live Activity can stay active for up to 8 hours, which is plenty for a workout.
+- Its state payload is small (about 4 KB), so send IDs and numbers, not exercise lists.
+- Updates from the app only happen while it's running or via an App Intent. Push updates (APNs) aren't needed for v1, because the engine runs on device.
+
 ### Rep counting on Apple Watch
 - Apple doesn't expose rep counts. Use CoreMotion (accelerometer + gyroscope) at ~50–100 Hz.
 - v1: peak detection per exercise type. v2: small classifier/sequence model trained on your own labelled data.
@@ -208,6 +233,7 @@ This app handles health data, and possibly face images. Under UK GDPR, health da
 | Layer | Choice | Why |
 |---|---|---|
 | iOS app | Swift + SwiftUI | Needed for HealthKit, watchOS, Core ML. |
+| Live Activity | ActivityKit + WidgetKit extension + App Intents (iOS 17+) | Dynamic Island and Lock Screen rest timer with buttons. |
 | Watch | watchOS + WatchConnectivity + CoreMotion + HealthKit workout sessions | Rep/rest tracking, live HR. |
 | On-device ML | Core ML (Create ML or PyTorch → coremltools) | Privacy, offline use. |
 | Backend | Supabase (Postgres + auth + storage) to start | Quick to stand up; move to a custom API (e.g. FastAPI) when needed. |
@@ -237,11 +263,21 @@ This app handles health data, and possibly face images. Under UK GDPR, health da
 
 ---
 
+## 7a. Build approach: learning-first
+
+Jugg is also a learning project. The build follows the rules in [CLAUDE.md](CLAUDE.md):
+- **You write the code.** Claude explains the "why" (how a framework works under the hood), breaks work into small milestones, reviews your code and guides debugging with questions. Claude doesn't write full functions or fixes.
+- **One milestone at a time.** Each roadmap step becomes a chain of small milestones (e.g. "model a `Set` in SwiftData" → "log one set" → "start a rest timer" → "show it in a Live Activity"). Finish and understand one before moving on.
+- **Swift is new ground.** Your background is Python, SQL, JS and React; Jugg's app is Swift and SwiftUI. Useful bridges: SwiftUI views ≈ React components, `@State` ≈ `useState`, SwiftData models ≈ ORM classes, Swift optionals ≈ explicit null handling. Expect the first milestones to be slower, and that's the point.
+- **Planning docs are the exception.** Docs like this plan, the architecture and the rules content can still be drafted together; the "you write it" rule is for code.
+
+---
+
 ## 8. Suggested next steps
 
 1. Answer the open questions above.
 2. Moodboard + sketch the 5 hero screens in the HUD style: onboarding, check-in, today's workout, workout player, progress.
 3. ~~Rules table with sources~~ done: [content/rules](content/rules/README.md). Next: the exercise library (each exercise's class, muscles, equipment, how-to).
-4. Scaffold the SwiftUI app + Supabase project (see [ARCHITECTURE.md](ARCHITECTURE.md)).
+4. Scaffold the SwiftUI app + Supabase project (see [ARCHITECTURE.md](ARCHITECTURE.md)), following the build approach below.
 5. Draft the privacy policy and HealthKit consent copy early; they shape onboarding.
 6. In parallel, start the NN learning track in a separate `ml/` folder.
