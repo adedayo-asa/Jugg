@@ -143,11 +143,15 @@ sequenceDiagram
         U->>W: Tap set complete (reps auto-counted from P3)
         W-->>App: Set data
         W->>U: Rest timer + haptic when ready
+        opt Last set of an exercise done for the first time (max 2 asks per session)
+            App->>U: "First time doing this. How did you find it?"<br/>Love it / It's fine / Not for me
+            U-->>App: Rating (saved with today's split day)
+        end
     end
     W->>HK: Save workout, active calories
-    App->>PE: Log results → progression update
+    App->>PE: Log results → progression update<br/>+ exercise ratings (favourites weighted ×4 on this split day)
     App->>DB: Background sync
-    App->>U: Session summary (volume, PRs, calories)
+    App->>U: Session summary (volume, PRs, calories)<br/>+ any first-time exercises not yet rated
 ```
 
 ---

@@ -1,0 +1,476 @@
+{
+  "schema_version": 1,
+  "rules_version": "1.2.0",
+  "updated": "2026-12-12",
+  "description": "Jugg v1 training rules. Loaded by the on-device plan engine. Every rule cites sources by id (see `sources`) or is marked `app_heuristic` with a note on what data should tune it. Human-readable guide: README.md in this folder.",
+
+  "units": {
+    "load": "kg",
+    "rest": "seconds",
+    "intensity": "RIR (reps in reserve) is primary because most users don't know their 1RM; pct_1rm is a reference for users who do.",
+    "volume": "hard sets: working sets taken within ~4 RIR of failure; warm-ups don't count"
+  },
+
+  "enums": {
+    "tiers": ["beginner", "intermediate", "athlete"],
+    "goals": ["general_fitness", "strength", "hypertrophy", "muscular_endurance", "power"],
+    "exercise_classes": ["compound_lower", "compound_upper", "isolation", "power"],
+    "muscle_groups": ["quads", "hamstrings", "glutes", "calves", "adductors", "hip_flexors", "chest", "back_lats", "upper_back", "shoulders", "biceps", "triceps", "forearms", "core", "lower_back"],
+    "season_phases": ["off_season", "pre_season", "in_season"],
+    "sport_intensity": ["easy", "normal", "hard"]
+  },
+
+  "goal_aliases": {
+    "fat_loss": {
+      "maps_to": "general_fitness",
+      "note": "Training keeps or builds muscle while nutrition drives fat loss. Don't raise training volume to burn calories.",
+      "evidence": { "level": "app_heuristic", "tune_with": "body-composition trend vs adherence" }
+    },
+    "athletic_performance": { "maps_to": "strength", "note": "Athlete tier only. Pair with the power block in the off-season." }
+  },
+
+  "prescriptions": {
+    "beginner": {
+      "general_fitness": {
+        "sessions_per_week": [2, 3], "split": "full_body",
+        "sets_per_exercise": [1, 3], "reps": [8, 12], "rir": [2, 4], "pct_1rm": [60, 70],
+        "weekly_sets_per_muscle": [4, 10], "min_frequency_per_muscle": 2,
+        "evidence": { "level": "position_stand", "sources": ["acsm2009", "acsm2026"] }
+      },
+      "strength": {
+        "sessions_per_week": [2, 3], "split": "full_body",
+        "sets_per_exercise": [2, 3], "reps": [6, 10], "rir": [2, 3], "pct_1rm": [65, 80],
+        "weekly_sets_per_muscle": [6, 10], "min_frequency_per_muscle": 2,
+        "note": "No sets under 6 reps until the user has ~8 weeks of logged training: technique first.",
+        "evidence": { "level": "position_stand", "sources": ["acsm2009", "acsm2026"] }
+      },
+      "hypertrophy": {
+        "sessions_per_week": [2, 3], "split": "full_body",
+        "sets_per_exercise": [2, 3], "reps": [8, 12], "rir": [1, 3], "pct_1rm": [60, 75],
+        "weekly_sets_per_muscle": [6, 10], "min_frequency_per_muscle": 2,
+        "evidence": { "level": "position_stand", "sources": ["acsm2009", "acsm2026", "schoenfeld2017load"] }
+      },
+      "muscular_endurance": {
+        "sessions_per_week": [2, 3], "split": "full_body",
+        "sets_per_exercise": [1, 3], "reps": [12, 20], "rir": [2, 4], "pct_1rm": [40, 60],
+        "weekly_sets_per_muscle": [4, 10], "min_frequency_per_muscle": 2,
+        "evidence": { "level": "position_stand", "sources": ["acsm2009"] }
+      },
+      "power": {
+        "available": false,
+        "fallback_goal": "strength",
+        "note": "Power training needs a strength and technique base. Offer it once the user moves to intermediate.",
+        "evidence": { "level": "position_stand", "sources": ["acsm2009"] }
+      }
+    },
+
+    "intermediate": {
+      "general_fitness": {
+        "sessions_per_week": [3, 4], "split": "full_body_or_upper_lower",
+        "sets_per_exercise": [2, 3], "reps": [6, 12], "rir": [1, 3], "pct_1rm": [65, 80],
+        "weekly_sets_per_muscle": [8, 12], "min_frequency_per_muscle": 2,
+        "evidence": { "level": "position_stand", "sources": ["acsm2009", "acsm2026"] }
+      },
+      "strength": {
+        "sessions_per_week": [3, 4], "split": "upper_lower",
+        "main_lifts": { "sets_per_exercise": [3, 5], "reps": [3, 6], "rir": [1, 3], "pct_1rm": [80, 90] },
+        "accessories": { "sets_per_exercise": [2, 3], "reps": [6, 10], "rir": [1, 3] },
+        "weekly_sets_per_muscle": [8, 14], "min_frequency_per_muscle": 2,
+        "evidence": { "level": "position_stand", "sources": ["acsm2026", "acsm2009", "schoenfeld2017load"] }
+      },
+      "hypertrophy": {
+        "sessions_per_week": [3, 5], "split": "upper_lower_or_push_pull_legs",
+        "sets_per_exercise": [3, 4], "reps": [6, 15], "rir": [0, 2], "pct_1rm": [60, 85],
+        "weekly_sets_per_muscle": [10, 20], "min_frequency_per_muscle": 2,
+        "note": "Training to failure isn't required (acsm2026). RIR 0 only on the last set of isolation or machine exercises.",
+        "evidence": { "level": "meta_analysis", "sources": ["acsm2026", "schoenfeld2017volume", "schoenfeld2016frequency", "schoenfeld2017load"] }
+      },
+      "muscular_endurance": {
+        "sessions_per_week": [3, 4], "split": "full_body_or_upper_lower",
+        "sets_per_exercise": [2, 3], "reps": [15, 25], "rir": [1, 3], "pct_1rm": [40, 60],
+        "weekly_sets_per_muscle": [8, 12], "min_frequency_per_muscle": 2,
+        "evidence": { "level": "position_stand", "sources": ["acsm2009"] }
+      },
+      "power": {
+        "sessions_per_week": [3, 4], "split": "upper_lower",
+        "power_work": { "sets_per_exercise": [3, 5], "reps": [3, 6], "rir": [3, 5], "pct_1rm": [30, 70], "intent": "move as fast as possible; end the set when speed drops" },
+        "strength_work": { "sets_per_exercise": [2, 4], "reps": [3, 6], "rir": [2, 3], "pct_1rm": [80, 90] },
+        "weekly_sets_per_muscle": [6, 12], "min_frequency_per_muscle": 2,
+        "evidence": { "level": "position_stand", "sources": ["acsm2026", "acsm2009"] }
+      }
+    },
+
+    "athlete": {
+      "note": "Values are off-season defaults. Apply `athlete_season_modifiers` for the current phase. The sport itself provides conditioning, so lifting focuses on strength, power and robustness.",
+      "general_fitness": {
+        "sessions_per_week": [2, 3], "split": "full_body",
+        "sets_per_exercise": [2, 3], "reps": [5, 10], "rir": [2, 3], "pct_1rm": [70, 85],
+        "weekly_sets_per_muscle": [6, 10], "min_frequency_per_muscle": 2,
+        "evidence": { "level": "position_stand", "sources": ["acsm2026"] }
+      },
+      "strength": {
+        "sessions_per_week": [2, 3], "split": "full_body_or_upper_lower",
+        "main_lifts": { "sets_per_exercise": [3, 5], "reps": [3, 6], "rir": [2, 3], "pct_1rm": [80, 90] },
+        "accessories": { "sets_per_exercise": [2, 3], "reps": [6, 10], "rir": [2, 3] },
+        "weekly_sets_per_muscle": [6, 12], "min_frequency_per_muscle": 2,
+        "note": "RIR 2+ on main lifts: avoid grinding reps that add fatigue before sport sessions.",
+        "evidence": { "level": "position_stand", "sources": ["acsm2026", "mcmaster2013"] }
+      },
+      "hypertrophy": {
+        "sessions_per_week": [2, 3], "split": "full_body_or_upper_lower",
+        "sets_per_exercise": [3, 3], "reps": [6, 12], "rir": [1, 3], "pct_1rm": [65, 80],
+        "weekly_sets_per_muscle": [8, 14], "min_frequency_per_muscle": 2,
+        "note": "Mostly an off-season goal; in-season it switches to maintenance.",
+        "evidence": { "level": "meta_analysis", "sources": ["acsm2026", "schoenfeld2017volume", "schumann2022"] }
+      },
+      "muscular_endurance": {
+        "available": false,
+        "fallback_goal": "general_fitness",
+        "note": "The sport already trains endurance; extra high-rep lifting adds fatigue for little benefit.",
+        "evidence": { "level": "app_heuristic", "tune_with": "athlete feedback and readiness trends" }
+      },
+      "power": {
+        "sessions_per_week": [2, 3], "split": "full_body",
+        "power_work": { "sets_per_exercise": [3, 5], "reps": [2, 5], "rir": [3, 5], "pct_1rm": [30, 70], "intent": "move as fast as possible; end the set when speed drops" },
+        "strength_work": { "sets_per_exercise": [2, 4], "reps": [3, 5], "rir": [2, 3], "pct_1rm": [80, 90] },
+        "weekly_sets_per_muscle": [6, 10], "min_frequency_per_muscle": 2,
+        "note": "Schedule power work on days without sport. Explosive gains are blunted when combined with endurance work in the same session (schumann2022).",
+        "evidence": { "level": "position_stand", "sources": ["acsm2026", "schumann2022"] }
+      }
+    }
+  },
+
+  "athlete_season_modifiers": {
+    "off_season": { "sessions_per_week": [2, 3], "volume_multiplier": 1.0, "rir_offset": 0 },
+    "pre_season": { "sessions_per_week": [2, 3], "volume_multiplier": 0.8, "rir_offset": 0, "note": "Sport load ramps up, so lifting volume comes down." },
+    "in_season": {
+      "sessions_per_week": [1, 2], "volume_multiplier": 0.5, "rir_offset": 1,
+      "keep_load": true,
+      "note": "Keep loads heavy but cut sets. One session a week is the floor: it maintained strength and sprint speed over 12 weeks in professional footballers (ronnestad2011).",
+      "evidence": { "level": "rct", "sources": ["ronnestad2011", "mcmaster2013"] }
+    }
+  },
+
+  "rest_periods_seconds": {
+    "rules": [
+      { "when": { "exercise_class": ["compound_lower", "compound_upper"], "reps_max_lte": 6 }, "rest": [180, 300] },
+      { "when": { "exercise_class": ["compound_lower", "compound_upper"], "reps_max_lte": 12 }, "rest": [120, 180] },
+      { "when": { "exercise_class": ["isolation"], "reps_max_lte": 15 }, "rest": [60, 120] },
+      { "when": { "exercise_class": ["power"] }, "rest": [120, 300] },
+      { "when": { "goal": ["muscular_endurance"] }, "rest": [30, 60] }
+    ],
+    "match_order": "first match wins; the goal rule overrides the exercise rules",
+    "beginner_override": { "rest": [60, 120], "applies_to": "all except power", "note": "Short-to-moderate rest is enough for untrained lifters (grgic2018)." },
+    "timer_default": "midpoint of the range; the user can skip or add 30 s",
+    "evidence": { "level": "systematic_review", "sources": ["grgic2018", "acsm2009"] }
+  },
+
+  "progression": {
+    "method": "double_progression",
+    "increase_load_when": "every working set hits the top of the rep range with RIR at or above the target minimum",
+    "load_increments": {
+      "compound_lower": { "kg": 5.0, "pct": [5, 10] },
+      "compound_upper": { "kg": 2.5, "pct": [2, 5] },
+      "isolation": { "kg": "next available dumbbell or stack step", "prefer": "add reps before load" },
+      "rounding": "round down to the gym's smallest increment (default: barbell 2.5 kg total, dumbbell 2 kg, cable/machine 5 kg)"
+    },
+    "after_increase": "reps reset to the bottom of the range",
+    "beginner_linear": {
+      "applies_to": ["compound_lower", "compound_upper"],
+      "rule": "may increase load every session while all target reps are hit at RIR ≥ 2",
+      "ends_when": "first stall, then switch to double progression"
+    },
+    "stall": {
+      "definition": "missed the bottom of the rep range on the same exercise in 2 consecutive sessions",
+      "first_response": "reduce load 10% and rebuild",
+      "repeat_response": "third stall in 8 weeks → swap to a variation of the exercise",
+      "evidence": { "level": "app_heuristic", "tune_with": "stall frequency and recovery after resets" }
+    },
+    "rir_input": {
+      "prompt": "How many more reps could you have done?",
+      "options": [0, 1, 2, 3, "4+"],
+      "note": "RIR estimates are less accurate far from failure and on high-rep sets. Weight RIR most on sets of ≤12 reps.",
+      "evidence": { "level": "practitioner_review", "sources": ["helms2016"] }
+    },
+    "evidence": { "level": "position_stand", "sources": ["acsm2009"] }
+  },
+
+  "readiness": {
+    "score_range": [0, 100],
+    "inputs": [
+      { "id": "sleep_quality", "source": "check_in", "scale": [1, 5], "weight": 0.25 },
+      { "id": "energy", "source": "check_in", "scale": [1, 5], "weight": 0.25 },
+      { "id": "global_soreness", "source": "check_in soreness map (max level across muscles)", "scale": [0, 3], "invert": true, "weight": 0.15 },
+      { "id": "hrv", "source": "healthkit", "metric": "ln(rMSSD) vs 7-day rolling mean", "penalise_when": "below baseline by more than 0.5 × the 30-day SD", "weight": 0.25, "evidence": { "level": "observational", "sources": ["plews2013"] } },
+      { "id": "resting_hr", "source": "healthkit", "penalise_when": "more than 5 bpm above 7-day baseline", "weight": 0.10 }
+    ],
+    "missing_inputs": "drop missing inputs and renormalise the remaining weights; HealthKit is optional",
+    "baseline_warmup": "HRV and resting HR are ignored until 7 days of data exist",
+    "sport_today_is_separate": "Sport is handled by `sport_rules`, not mixed into the score, so it can target specific muscle groups.",
+    "bands": [
+      { "id": "primed", "min": 75, "effect": "normal session; progression allowed" },
+      { "id": "ready", "min": 55, "effect": "normal session; progression allowed" },
+      { "id": "low", "min": 35, "effect": "volume × 0.7 (drop ~1 set per exercise), RIR +1, no load increases today" },
+      { "id": "recover", "min": 0, "effect": "offer a light session (volume × 0.5, RIR ≥ 4, mobility) or a rest day; the user chooses" }
+    ],
+    "user_override": "The user can always choose a normal session. Log overrides to tune the bands.",
+    "muscle_soreness": {
+      "moderate": { "level": 2, "effect": "sets for that muscle × 0.67, RIR +1" },
+      "severe": { "level": 3, "effect": "no direct heavy work on that muscle today; swap to other muscle groups" }
+    },
+    "evidence": { "level": "app_heuristic", "sources": ["plews2013", "helms2016"], "tune_with": "readiness vs logged performance (reps at a given load) once 4+ weeks of data exist" }
+  },
+
+  "sport_rules": {
+    "principle": "The weekly schedule is a prior, never a fact. Sport today is confirmed from logged data or asked on every workout day (PLAN.md §4).",
+
+    "sports": {
+      "football": { "loads": ["quads", "hamstrings", "glutes", "calves", "adductors", "hip_flexors"], "profile": "sprints, decelerations, kicking" },
+      "hockey": { "loads": ["quads", "glutes", "adductors", "hip_flexors", "lower_back", "forearms"], "profile": "low crouched posture, sprints, stick work", "ask": "field or ice?" },
+      "basketball": { "loads": ["quads", "calves", "glutes", "hamstrings"], "profile": "jumps, landings, cuts" },
+      "rugby": { "loads": ["quads", "hamstrings", "glutes", "upper_back", "shoulders", "core"], "profile": "contact, sprints" },
+      "running": { "loads": ["quads", "hamstrings", "calves", "glutes"], "profile": "repetitive impact" },
+      "cycling": { "loads": ["quads", "glutes"], "profile": "low impact, concentric" },
+      "racket": { "loads": ["shoulders", "forearms", "quads", "calves"], "profile": "rotational, lunges" },
+      "swimming": { "loads": ["back_lats", "shoulders", "chest", "triceps"], "profile": "low impact, shoulder volume" },
+      "other": { "loads": "ask", "default_loads": ["quads", "glutes", "calves"], "prompt": "Which areas did it work most?" }
+    },
+
+    "sport_today": {
+      "hard": {
+        "loaded_muscles": "no heavy work (nothing under 6 reps or below RIR 3); sets × 0.5",
+        "whole_session": "volume × 0.8; suggest a focus on muscles the sport didn't load; skip power/plyometric work",
+        "evidence": { "level": "meta_analysis", "sources": ["schumann2022", "nedelec2012"] }
+      },
+      "normal": {
+        "loaded_muscles": "sets × 0.7, RIR +1; no power/plyometric work for those muscles",
+        "whole_session": "no change",
+        "evidence": { "level": "app_heuristic", "sources": ["schumann2022"], "tune_with": "next-day readiness and soreness after sport days" }
+      },
+      "easy": {
+        "loaded_muscles": "RIR +1 on the first exercise for those muscles; otherwise normal",
+        "whole_session": "no change",
+        "evidence": { "level": "app_heuristic" }
+      },
+      "unknown": {
+        "meaning": "the user skipped the question. Not the same as 'no'.",
+        "loaded_muscles": "use the muscles of the user's usual sport(s): no heavy work, sets × 0.7",
+        "whole_session": "RIR ≥ 2 everywhere; no load increases on lower body today",
+        "evidence": { "level": "app_heuristic", "tune_with": "how often skipped days turn out to be sport days" }
+      },
+      "none": { "effect": "no change" }
+    },
+
+    "sport_recent": {
+      "note": "Uses only confirmed sport (logged or answered), never the schedule.",
+      "hard_yesterday": { "loaded_muscles": "RIR +1; avoid new or eccentric-heavy exercises for them", "evidence": { "level": "review", "sources": ["nedelec2012"] } },
+      "hard_2_days_ago": { "loaded_muscles": "normal, but honour the soreness map", "evidence": { "level": "review", "sources": ["nedelec2012"] } }
+    },
+
+    "sport_upcoming": {
+      "note": "Soft: based on the schedule, re-checked each day, never locks the plan.",
+      "likely_hard_within_24h": { "loaded_muscles": "no heavy or high-volume work; prefer upper body or light technique work", "evidence": { "level": "app_heuristic", "tune_with": "athlete feedback on match-day legs" } },
+      "likely_hard_within_48h": { "loaded_muscles": "RIR ≥ 2, sets × 0.8", "evidence": { "level": "app_heuristic" } }
+    },
+
+    "schedule_learning": {
+      "rule": "If answers contradict the schedule on the same weekday 3 weeks running, suggest editing the schedule. Never change it silently.",
+      "evidence": { "level": "app_heuristic" }
+    }
+  },
+
+  "return_after_absence": {
+    "trigger_days": 14,
+    "bands": [
+      { "days": [14, 27], "load_multiplier": 0.9, "volume_multiplier": 1.0, "ramp_weeks": 1, "note": "Strength is mostly retained for ~3 weeks (mcmaster2013)." },
+      { "days": [28, 83], "load_multiplier": 0.8, "volume_multiplier": 0.7, "ramp_weeks": 2 },
+      { "days": [84, null], "load_multiplier": 0.7, "volume_multiplier": 0.6, "ramp_weeks": 4, "rebaseline": true, "note": "Re-run the welcome-back check; find working weights by RIR in the first sessions." }
+    ],
+    "ramp": "return to 100% linearly over ramp_weeks if target reps are hit",
+    "injury_flag": "If the user reports an injury, exclude affected movements and suggest seeing a professional. Never programme around pain.",
+    "evidence": { "level": "systematic_review", "sources": ["mcmaster2013"], "tune_with": "first-week performance vs pre-break logs" }
+  },
+
+  "deload": {
+    "definition": "A period of reduced training stress to reduce fatigue and prepare for the next block (bell2023).",
+    "scheduled_every_weeks": { "beginner": null, "intermediate": 6, "athlete": "end of each off-season/pre-season block; not in-season (already reduced)" },
+    "reactive_triggers": [
+      "stall on 2+ main lifts in the same week",
+      "readiness 'low' or 'recover' on 3 of the last 5 check-ins",
+      "user asks for one"
+    ],
+    "prescription": { "duration_days": 7, "volume_multiplier": 0.5, "load_multiplier": 0.9, "rir_offset": 2 },
+    "evidence": { "level": "consensus", "sources": ["bell2023"], "tune_with": "performance in the week after deloads" }
+  },
+
+  "exercise_preferences": {
+    "purpose": "Learn which exercises the user enjoys and bring favourites back on the same split day, so plans feel personal and people keep showing up.",
+
+    "ask": {
+      "when": "the first time the user completes all working sets of an exercise",
+      "only_if": "the exercise has at least one alternative that fits the same slot (same movement pattern, muscles and available equipment); no point asking about an exercise that can't be swapped",
+      "timing": "right after the last set, during the rest timer: one tap, no typing",
+      "prompt": "First time doing {exercise}. How did you find it?",
+      "options": [
+        { "id": "favourite", "label": "Love it" },
+        { "id": "neutral", "label": "It's fine" },
+        { "id": "dislike", "label": "Not for me" }
+      ],
+      "dislike_follow_up": {
+        "prompt": "What didn't work?",
+        "options": ["felt awkward", "too hard to set up", "boring", "it hurt"],
+        "optional": true,
+        "it_hurt": "treat as a pain report: exclude the exercise and apply `return_after_absence.injury_flag` guidance (suggest seeing a professional if it persists)"
+      },
+      "max_asks_per_session": 2,
+      "overflow": "any further first-time exercises are asked in the session summary instead",
+      "skipped": "counts as neutral; ask once more the next time the exercise appears, then stop asking"
+    },
+
+    "storage": {
+      "per_exercise": ["rating", "split_days", "rated_at", "dislike_reason"],
+      "split_days": "the split day(s) the exercise was done on, e.g. push, pull, legs, upper, lower, full_body. A favourite is tied to the day it was rated on, and gains more days if the user does it elsewhere."
+    },
+
+    "selection": {
+      "how": "When the engine fills an exercise slot, every candidate that passes the hard rules gets a selection weight. Preferences multiply that weight.",
+      "weights": { "favourite_same_split_day": 4.0, "favourite_other_split_day": 1.5, "neutral": 1.0, "unrated": 1.0, "dislike": 0.0 },
+      "dislike_fallback": "a disliked exercise is only used if no other candidate fits the slot, and the app says why",
+      "hard_rules_win": "preferences never override safety limits, sport rules, soreness, readiness, available equipment or injury exclusions. If a favourite is blocked today, the app can say so: 'Skipping Bulgarian split squats today: legs are loaded from football.'",
+      "variety_guard": "favourites may fill at most 60% of a session's slots, and every target muscle still gets covered; favourites don't crowd out balance",
+      "stall_interaction": "if a favourite hits the stall swap rule, offer a close variation first and keep the original as a favourite to return to"
+    },
+
+    "user_control": "Favourites and dislikes are listed in the exercise library and can be changed anytime. A long-press on any exercise in a workout lets the user mark it as a favourite or dislike.",
+
+    "evidence": { "level": "app_heuristic", "tune_with": "completion rate and session adherence on days with vs without favourites; how often favourites are swapped out by the user" }
+  },
+
+  "adjustment_reasons": {
+    "purpose": "Every change the engine makes to a session carries a one-line reason. This is what makes Jugg visibly adaptive (PLAN.md §1a).",
+    "display": {
+      "briefing": "up to 3 reasons at the top of the workout briefing, most impactful first",
+      "exercise": "the reason for that exercise's change, shown on its card",
+      "tap_for_more": "tapping a reason shows the rule and its source, from `evidence`"
+    },
+    "style": "Plain words, second person, under ~60 characters. Say what changed, then why. No jargon (no 'RIR' or 'volume multiplier'). Never blame or guilt the user.",
+    "no_change": "If nothing was adjusted, say so: 'Full session today: you're good to go.'",
+    "templates": {
+      "sport_today_hard": "Lighter {muscle_area} today: you played {sport} {when}.",
+      "sport_today_normal": "Eased off {muscle_area}: you played {sport} {when}.",
+      "sport_today_unknown": "Playing it safe on {muscle_area}: not sure if you played {sport} today.",
+      "sport_yesterday_hard": "Go steady on {muscle_area}: {sport} yesterday still counts.",
+      "sport_upcoming": "Keeping {muscle_area} fresh for {sport} {when}.",
+      "readiness_low": "One set fewer per exercise: {top_factor}.",
+      "readiness_recover": "Light session suggested: {top_factor}. Your call.",
+      "soreness_moderate": "Fewer {muscle} sets: you said they're sore.",
+      "soreness_severe": "Skipping heavy {muscle} work: they're very sore.",
+      "return_after_absence": "Easing back in at {load_pct}%: it's been {weeks} weeks.",
+      "deload": "Deload week: lighter work so you come back stronger.",
+      "progression_up": "+{increment} kg: you hit every rep last time.",
+      "stall_reset": "Dropped {exercise} by 10% to build back up.",
+      "favourite_added": "{exercise} is back: you said you love it.",
+      "favourite_blocked": "Skipping {exercise} today: {reason}.",
+      "equipment_swap": "{new_exercise} instead of {old_exercise}: no {equipment} at {gym}.",
+      "in_season": "In-season: fewer sets, same heavy weights."
+    },
+    "top_factor_phrases": {
+      "sleep_quality": "you slept badly",
+      "energy": "your energy's low",
+      "global_soreness": "you're sore",
+      "hrv": "your recovery data is below normal",
+      "resting_hr": "your resting heart rate is up"
+    },
+    "evidence": { "level": "app_heuristic", "tune_with": "user testing: do people notice and understand the reasons?" }
+  },
+
+  "safety_limits": {
+    "max_weekly_sets_per_muscle": 20,
+    "no_rir_0_for": ["beginner on any compound free-weight lift", "any tier on compound_lower free-weight lifts"],
+    "min_hours_between_hard_sessions_same_muscle": 48,
+    "max_session_minutes_default": 75,
+    "evidence": { "level": "app_heuristic", "tune_with": "injury and pain reports" }
+  },
+
+  "sources": {
+    "acsm2026": {
+      "citation": "American College of Sports Medicine position stand. Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults: An Overview of Reviews. Med Sci Sports Exerc. 2026;58(4):851–872.",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823",
+      "type": "position_stand",
+      "used_for": "≥80% 1RM for strength, ≥10 weekly sets for hypertrophy, moderate loads for power; failure training not required",
+      "todo": "confirm author byline against the journal page"
+    },
+    "acsm2009": {
+      "citation": "American College of Sports Medicine position stand. Progression models in resistance training for healthy adults. Med Sci Sports Exerc. 2009;41(3):687–708.",
+      "doi": "10.1249/MSS.0b013e3181915670",
+      "type": "position_stand",
+      "used_for": "novice frequency, rep ranges, rest periods, 2–10% load increments. Updated by acsm2026."
+    },
+    "schoenfeld2017volume": {
+      "citation": "Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly resistance training volume and increases in muscle mass: a systematic review and meta-analysis. J Sports Sci. 2017;35(11):1073–1082.",
+      "doi": "10.1080/02640414.2016.1210197",
+      "type": "meta_analysis",
+      "used_for": "≥10 weekly sets per muscle for hypertrophy"
+    },
+    "schoenfeld2016frequency": {
+      "citation": "Schoenfeld BJ, Ogborn D, Krieger JW. Effects of resistance training frequency on measures of muscle hypertrophy: a systematic review and meta-analysis. Sports Med. 2016;46(11):1689–1697.",
+      "doi": "10.1007/s40279-016-0543-8",
+      "type": "meta_analysis",
+      "used_for": "train each muscle at least twice a week"
+    },
+    "schoenfeld2017load": {
+      "citation": "Schoenfeld BJ, Grgic J, Ogborn D, Krieger JW. Strength and hypertrophy adaptations between low- vs. high-load resistance training: a systematic review and meta-analysis. J Strength Cond Res. 2017;31(12):3508–3523.",
+      "doi": "10.1519/JSC.0000000000002200",
+      "type": "meta_analysis",
+      "used_for": "heavy loads for max strength; hypertrophy across a wide load range"
+    },
+    "grgic2018": {
+      "citation": "Grgic J, Schoenfeld BJ, Skrepnik M, Davies TB, Mikulic P. Effects of rest interval duration in resistance training on measures of muscular strength: a systematic review. Sports Med. 2018;48(1):137–151.",
+      "doi": "10.1007/s40279-017-0788-x",
+      "type": "systematic_review",
+      "used_for": ">2 min rest to maximise strength in trained lifters; 60–120 s enough for untrained"
+    },
+    "helms2016": {
+      "citation": "Helms ER, Cronin J, Storey A, Zourdos MC. Application of the repetitions in reserve-based rating of perceived exertion scale for resistance training. Strength Cond J. 2016;38(4):42–49.",
+      "doi": "10.1519/SSC.0000000000000218",
+      "type": "practitioner_review",
+      "used_for": "RIR scale for autoregulating load"
+    },
+    "ronnestad2011": {
+      "citation": "Rønnestad BR, Nymark BS, Raastad T. Effects of in-season strength maintenance training frequency in professional soccer players. J Strength Cond Res. 2011;25(10):2653–2660.",
+      "pmid": "21873897",
+      "type": "rct",
+      "used_for": "1 session/week maintains strength and sprint in-season"
+    },
+    "mcmaster2013": {
+      "citation": "McMaster DT, Gill N, Cronin J, McGuigan M. The development, retention and decay rates of strength and power in elite rugby union, rugby league and American football: a systematic review. Sports Med. 2013;43(5):367–384.",
+      "doi": "10.1007/s40279-013-0031-3",
+      "type": "systematic_review",
+      "used_for": "strength retained for up to ~3 weeks of detraining, faster decay after"
+    },
+    "nedelec2012": {
+      "citation": "Nédélec M, McCall A, Carling C, Legall F, Berthoin S, Dupont G. Recovery in soccer: part I – post-match fatigue and time course of recovery. Sports Med. 2012;42(12):997–1015.",
+      "doi": "10.1007/s40279-012-0002-0",
+      "type": "review",
+      "used_for": "post-match fatigue lasts ~2–3 days (e.g. glycogen repletion)"
+    },
+    "schumann2022": {
+      "citation": "Schumann M, Feuerbacher JF, Sünkeler M, et al. Compatibility of concurrent aerobic and strength training for skeletal muscle size and function: an updated systematic review and meta-analysis. Sports Med. 2022;52(3):601–612.",
+      "doi": "10.1007/s40279-021-01587-7",
+      "type": "meta_analysis",
+      "used_for": "concurrent training doesn't blunt strength or hypertrophy, but may blunt explosive strength, especially in the same session"
+    },
+    "plews2013": {
+      "citation": "Plews DJ, Laursen PB, Stanley J, Kilding AE, Buchheit M. Training adaptation and heart rate variability in elite endurance athletes: opening the door to effective monitoring. Sports Med. 2013;43(9):773–781.",
+      "doi": "10.1007/s40279-013-0071-8",
+      "type": "review",
+      "used_for": "rolling ln(rMSSD) baseline for readiness. Evidence is from endurance athletes; treat as weak for lifting."
+    },
+    "bell2023": {
+      "citation": "Bell L, Strafford BW, Coleman M, Androulakis Korakakis P, Nolan D. Integrating deloading into strength and physique sports training programmes: an international Delphi consensus approach. Sports Med Open. 2023;9:87.",
+      "doi": "10.1186/s40798-023-00633-0",
+      "type": "consensus",
+      "used_for": "definition and purpose of deloads; specific numbers in this file are app defaults"
+    }
+  }
+}

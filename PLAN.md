@@ -21,6 +21,34 @@ Training plans today are generic: they ignore what you did yesterday, what equip
 
 ---
 
+## 1a. Positioning
+
+**Category:** adaptive gym assistant. Use "adaptive" rather than "dynamic": it says what the app does. Don't lead with "AI-powered": v1 is rules-based, and "adaptive" stays true when AI arrives.
+
+**One line:**
+> Jugg is an adaptive gym assistant that rebuilds every workout around your life: what you played, how you slept, what's sore, what your gym has, and what you enjoy.
+
+**Tagline:** _Your life changes daily. So does your plan._
+Alternatives: "The training plan that moves with you." · "Built around your week. Rebuilt every day." · "A gym plan that reacts to your life."
+
+**Positioning statement (pitch / App Store):**
+> For people who lift around busy, unpredictable lives, Jugg is an adaptive gym assistant that adjusts each session to what actually happened today. Fixed plans assume every week goes to schedule. Jugg checks in, notices, and adapts, and always tells you why.
+
+**Proof points: every "reacts to your life" claim maps to a feature**
+
+| Your life | How Jugg reacts | Where it's built |
+|---|---|---|
+| Played football this morning | Lighter legs, more upper body | Sport rules (§4; [rules §5](content/rules/README.md)) |
+| Slept badly, low energy | Fewer sets, no load increases | Readiness score ([rules §4](content/rules/README.md)) |
+| Sore hamstrings | Works around them | Soreness map ([rules §4](content/rules/README.md)) |
+| Back after 3 weeks off | Eases you back in over a week | Return after a break ([rules §6](content/rules/README.md)) |
+| Your gym has no leg press | Picks something it does have | Gym equipment (Phase 1 checklist, Phase 3 scanning) |
+| You loved Bulgarian split squats | They come back on leg day | Favourites ([rules §8](content/rules/README.md)) |
+
+**The "tells you why" line is what proves the positioning.** If users can't see the app adapting, it feels like any other plan. Every adjustment shows a short reason (see Phase 1), e.g. "Lighter legs today: you played football this morning."
+
+---
+
 ## 2. Feature map
 
 Your notes, grouped and tagged by phase and difficulty.
@@ -29,6 +57,7 @@ Your notes, grouped and tagged by phase and difficulty.
 |---|---|---|---|---|
 | **Core flow** | Onboarding → generated plan → guided workout (PlanFit-style flow) | 1 | Medium | Use PlanFit as a reference for flow, not visual design. |
 | | "It's been a while" re-check (weight, height, goals, fitness level) | 1 | Low | Trigger after N days inactive (e.g. 14). |
+| | Favourite exercises: after the first time doing an exercise, ask "Love it / It's fine / Not for me"; favourites come back on the same split day | 1 | Low | Weighted, not guaranteed: safety, sport and soreness rules still win ([rules §8](content/rules/README.md)). |
 | | Pre-workout daily check-in (sleep, soreness, energy, sport played today) | 1 | Low | Learns usual patterns, e.g. "football Tue/Thu", but treats them as a guess: always asks if it doesn't know whether you played today (§4). |
 | | Motivation / philosophy quotes | 1 | Low | Use public-domain sources (Seneca, Marcus Aurelius, Epictetus, Nietzsche translations). |
 | **Health data** | Apple Health sync with "confirm these are right" step | 1 | Low–Med | HealthKit. Show 1 decimal (68.1 kg), kg/lb and cm/ft toggles. |
@@ -62,16 +91,17 @@ One plan engine, three sets of defaults chosen at onboarding (and re-checked on 
 ### Phase 0 — Foundations (1–2 weeks)
 - Decide stack (proposal below), set up repo structure, CI, TestFlight.
 - Design system: the "futuristic" look. Pick a direction early (dark UI, glow/neon accents, data-dense HUD-style screens, motion) and build a few hero screens in Figma before coding.
-- Data model: `User`, `Profile` (body metrics, goals), `CheckIn`, `Gym`, `Equipment`, `Exercise`, `Plan`, `Session`, `Set`.
+- Data model: `User`, `Profile` (body metrics, goals), `CheckIn`, `Gym`, `Equipment`, `Exercise`, `ExercisePreference` (rating + split days), `Plan`, `Session`, `Set`.
 
 ### Phase 1 — MVP: personalised plan + logging (the App Store v1)
 
 **In v1:**
-- Onboarding: goals, experience tier, weekly schedule, usual sports days (stored as a guess, not a fixed rule), gym access (full gym / home / limited: picked from a checklist), body metrics.
+- Onboarding: goals, experience tier, weekly schedule, usual sports days (stored as a guess, not a fixed rule), season phase for athletes (off / pre / in-season), gym access (full gym / home / limited: picked from a checklist), body metrics.
 - HealthKit read (weight, height, HR, resting HR, HRV, sleep, workouts) + confirm/edit screen. App fully usable if the user declines HealthKit.
 - Daily check-in → **readiness score** (simple weighted formula first: sleep, soreness, HRV vs baseline, sport done today: confirmed or asked, never assumed from the schedule).
-- Plan generator v1: **rules-based**, driven by goal, tier, confirmed sport today, likely sport in the next days, readiness and available equipment. Rules come from the curated science base (sets/reps/rest per goal). Unit-tested.
-- Workout player: exercise cards with how-to guidance, set logging, rest timer, progression (add weight/reps when targets are hit).
+- **Adjustment reasons:** every change the engine makes to a session shows a one-line reason on the workout briefing and on the affected exercise ("Lighter legs today: you played football this morning"). Required for v1: it's what makes the app visibly adaptive (§1a). Templates live in the rules file.
+- Plan generator v1: **rules-based**, driven by goal, tier, confirmed sport today, likely sport in the next days, readiness and available equipment. Rules come from the curated science base: [content/rules](content/rules/README.md) (sets/reps/rest per tier and goal, progression, readiness, sport, return-after-break and deload rules). Unit-tested.
+- Workout player: exercise cards with how-to guidance, set logging, rest timer, progression (add weight/reps when targets are hit), and a one-tap rating the first time you do an exercise. Favourites are more likely to come back on the same split day.
 - Progress screen: volume, strength trends, body-metric history.
 - Inactivity re-check flow. Quote of the day.
 - Account, sync and data export/delete.
@@ -211,7 +241,7 @@ This app handles health data, and possibly face images. Under UK GDPR, health da
 
 1. Answer the open questions above.
 2. Moodboard + sketch the 5 hero screens in the HUD style: onboarding, check-in, today's workout, workout player, progress.
-3. Write the exercise library + rules table (tier × goal → sets/reps/rest) with sources.
+3. ~~Rules table with sources~~ done: [content/rules](content/rules/README.md). Next: the exercise library (each exercise's class, muscles, equipment, how-to).
 4. Scaffold the SwiftUI app + Supabase project (see [ARCHITECTURE.md](ARCHITECTURE.md)).
 5. Draft the privacy policy and HealthKit consent copy early; they shape onboarding.
 6. In parallel, start the NN learning track in a separate `ml/` folder.
